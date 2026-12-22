@@ -1,0 +1,92 @@
+name: MinatoDays
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 指定 YYYY-MM-DD 僅產生預覽，留空發布台北今日
+        required: false
+        type: string
+  schedule:
+    - cron: '7 16 * * *'
+    - cron: '17 18 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'backgrounds/**'
+      - 'references/**'
+      - 'fonts/**'
+      - 'layout.json'
+      - 'package*.json'
+      - '.github/workflows/calendar.yml'
+
+permissions:
+  contents: read
+concurrency:
+  group: minatodays-${{ inputs.date && 'preview' || 'production' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Render and verify both images
+        env:
+          PREVIEW_DATE: ${{ inputs.date }}
+        run: |
+          if [[ -n "$PREVIEW_DATE" ]]; then
+            npm run build -- --date "$PREVIEW_DATE"
+          else
+            npm run build
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: calendar
+          path: dist/calendar-*.png
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && inputs.date == ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: calendar
+          path: ${{ runner.temp }}/calendar
+      - name: Update the output branch only
+        run: |
+          set -euo pipefail
+          branch=$(git ls-remote --heads origin refs/heads/output)
+          if [[ -n "$branch" ]]; then
+            git fetch --depth=1 origin refs/heads/output
+            git switch -c output FETCH_HEAD
+          else
+            git switch --orphan output
+          fi
+          mkdir -p dist
+          cp "$RUNNER_TEMP"/calendar/calendar-{day,night}.png dist/
+          git add -f -- dist/calendar-{day,night}.png
+          if git diff --cached --quiet; then
+            echo 'Both images unchanged'
+            exit 0
+          fi
+          git config user.name MikeYC-Wang
+          git config user.email asd384639@gmail.com
+          git commit -m "更新基隆港日夜桌曆 $(TZ=Asia/Taipei date +%F)"
+          git push origin HEAD:refs/heads/output
