@@ -17,6 +17,7 @@ on:
       - 'backgrounds/**'
       - 'references/**'
       - 'fonts/**'
+      - 'layers/**'
       - 'layout.json'
       - 'package*.json'
       - '.github/workflows/calendar.yml'
@@ -40,7 +41,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - name: Render and verify both images
+      - name: Render and verify SVG and PNG pairs
         env:
           PREVIEW_DATE: ${{ inputs.date }}
         run: |
@@ -52,7 +53,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: calendar
-          path: dist/calendar-*.png
+          path: |
+            dist/calendar-*.png
+            dist/calendar-*.svg
           if-no-files-found: error
           retention-days: 3
           compression-level: 0
@@ -80,10 +83,10 @@ jobs:
             git switch --orphan output
           fi
           mkdir -p dist
-          cp "$RUNNER_TEMP"/calendar/calendar-{day,night}.png dist/
-          git add -f -- dist/calendar-{day,night}.png
+          cp "$RUNNER_TEMP"/calendar/calendar-{day,night}.{png,svg} dist/
+          git add -f -- dist/calendar-{day,night}.{png,svg}
           if git diff --cached --quiet; then
-            echo 'Both images unchanged'
+            echo 'All four images unchanged'
             exit 0
           fi
           git config user.name MikeYC-Wang

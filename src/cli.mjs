@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { calendar } from './calendar.mjs'
 import { local, modes, render, verify } from './render.mjs'
+import { animated, verifySvg } from './animation.mjs'
 
 async function build(args) {
   if (args.length && (args.length !== 2 || args[0] !== '--date')) {
@@ -20,6 +21,9 @@ async function build(args) {
       const file = join(next,`calendar-${mode}.png`)
       await writeFile(file, await render(data, mode))
       await verify(file,file)
+      const svg = animated(data,mode)
+      await verifySvg(svg)
+      await writeFile(join(next,`calendar-${mode}.svg`),svg)
     }
     if (existsSync(dist)) await rename(dist,backup)
     try {

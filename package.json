@@ -6,7 +6,13 @@
   "scripts": {
     "test": "node --test",
     "build": "node src/cli.mjs",
-    "preview": "node src/preview.mjs"
+    "preview": "node src/preview.mjs",
+    "layers": "node tools/layers.mjs",
+    "dev": "node src/dev.mjs",
+    "check:motion": "node tools/check-motion.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
   },
   "dependencies": {
     "opentype.js": "2.0.2",

@@ -1,0 +1,15 @@
+:root {color-scheme:dark; background:#101e25; color:#f2dfba; font:15px system-ui,sans-serif; accent-color:#d9ae69}
+body {margin:3vw auto; width:94%; max-width:2172px}
+header span,legend {color:#d9ae69; font-size:12px; letter-spacing:.2em}
+h1 {font:normal clamp(32px,4vw,56px) Georgia,serif; margin:6px 0 22px}
+section,fieldset {display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:18px 0}
+select,button,input[type=date] {font:inherit; color:inherit; padding:8px 13px; background:#1a303a; border:1px solid #59605a; border-radius:5px}
+button,label,select {cursor:pointer}
+button:hover {color:#101e25; background:#d9ae69}
+fieldset {border:1px solid #59605a; padding:16px 18px}
+output {margin-left:auto; font-variant-numeric:tabular-nums}
+.scroll {overflow:auto}
+#frame {position:relative; aspect-ratio:3; margin:auto}
+#guides {position:absolute; inset:0; pointer-events:none}
+svg,img {display:block; width:100%; height:auto}
+#error {color:#ffab8a}
